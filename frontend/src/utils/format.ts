@@ -1,0 +1,5 @@
+export const fmtDate = (s?: string | null) => (s ? new Date(s).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '-')
+export const fmtDay = (s?: string | null) => (s ? new Date(s).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '-')
+export const short = (h?: string | null, n = 10) => (h ? `${h.slice(0, n)}…${h.slice(-4)}` : '-')
+export const pretty = (s?: string | null) => (s ?? '').replace(/_/g, ' ').toLowerCase().replace(/^\w|\s\w/g, c => c.toUpperCase())
+export const bytes = (n: number) => (n > 1_048_576 ? `${(n / 1_048_576).toFixed(1)} MB` : n > 1024 ? `${(n / 1024).toFixed(0)} KB` : `${n} B`)

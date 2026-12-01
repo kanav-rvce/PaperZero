@@ -1,0 +1,24 @@
+# NOTE: written for convenience but NOT executed in the development environment used to build the project
+# (Docker was unavailable). The local-run path in README.md is the verified one.
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: postgres }
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 5s, retries: 10 }
+  backend:
+    build: ./backend
+    environment:
+      PZ_DB_HOST: db
+      PZ_ADMIN_DSN: "host=db user=postgres password=postgres"
+      PZ_KEYSTORE_DIR: /data/keystore
+    depends_on: { db: { condition: service_healthy } }
+    volumes: ["keystore:/data/keystore"]
+    ports: ["8000:8000"]
+    command: sh -c "python scripts/db_setup.py && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["5173:5173"]
+volumes: { pgdata: {}, keystore: {} }
